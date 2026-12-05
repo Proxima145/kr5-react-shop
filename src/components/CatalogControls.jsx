@@ -1,19 +1,19 @@
 import { Button, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import { categories } from '../utils/productUtils';
 
-export function CatalogControls({ filters, onChange, onReset }) {
+export function CatalogControls({ filters, onChange, onReset, showCategory }) {
   return (
     <div className="catalog-controls">
       <TextField id="catalog-search" label="Поиск по названию" value={filters.search}
         onChange={(event) => onChange('search', event.target.value)} />
-      <FormControl size="small">
+      {showCategory && <FormControl size="small">
         <InputLabel id="category-label">Категория</InputLabel>
         <Select id="category" labelId="category-label" label="Категория" value={filters.category}
           onChange={(event) => onChange('category', event.target.value)}>
           <MenuItem value="">Все категории</MenuItem>
           {Object.entries(categories).map(([id, name]) => <MenuItem key={id} value={id}>{name}</MenuItem>)}
         </Select>
-      </FormControl>
+      </FormControl>}
       <FormControl size="small">
         <InputLabel id="sort-label">Сортировка</InputLabel>
         <Select id="sort" labelId="sort-label" label="Сортировка" value={filters.sort}

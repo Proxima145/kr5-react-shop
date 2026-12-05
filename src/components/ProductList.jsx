@@ -1,6 +1,6 @@
 import { ProductCard } from './ProductCard';
 
-export function ProductList({ products, favorites, addToCart, toggleFavorite }) {
+export function ProductList({ products, favorites, comparison, addToCart, toggleFavorite, toggleCompare }) {
   return (
     <div className="product-grid">
       {products.map((product) => (
@@ -8,8 +8,10 @@ export function ProductList({ products, favorites, addToCart, toggleFavorite }) 
           key={product.id}
           product={product}
           saved={favorites.includes(product.id)}
+          comparison={comparison}
           onAdd={addToCart}
           onToggleFavorite={toggleFavorite}
+          onToggleCompare={toggleCompare}
         />
       ))}
     </div>
