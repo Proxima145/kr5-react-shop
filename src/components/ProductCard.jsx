@@ -18,7 +18,22 @@ export function FavoriteButton({ product, saved, onToggle, className }) {
   );
 }
 
-export function ProductCard({ product, saved, onToggleFavorite, onAdd }) {
+export function CompareButton({ product, comparison, onToggle }) {
+  const selected = comparison.includes(product.id);
+  return (
+    <Button
+      variant={selected ? 'outlined' : 'text'}
+      aria-label={`Сравнить: ${product.title}`}
+      aria-pressed={selected}
+      disabled={!selected && comparison.length >= 3}
+      onClick={() => onToggle(product.id)}
+    >
+      {selected ? 'В сравнении' : 'Сравнить'}
+    </Button>
+  );
+}
+
+export function ProductCard({ product, saved, comparison, onToggleFavorite, onToggleCompare, onAdd }) {
   const path = `/catalog/${product.id}`;
   return (
     <Card component="article" className="product-card" variant="outlined">
@@ -43,6 +58,7 @@ export function ProductCard({ product, saved, onToggleFavorite, onAdd }) {
       <CardActions sx={{ px: 2, pb: 2, pt: 0, flexWrap: 'wrap', gap: 1 }}>
         <Button component={Link} to={path}>Подробнее</Button>
         <Button variant="contained" disabled={!product.isAvailable} onClick={() => onAdd(product)}>В корзину</Button>
+        <CompareButton product={product} comparison={comparison} onToggle={onToggleCompare} />
       </CardActions>
     </Card>
   );
