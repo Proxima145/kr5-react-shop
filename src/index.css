@@ -1,7 +1,6 @@
 * { box-sizing: border-box; }
 :root { --sloy-surface: #f4eadd; --sloy-focus: #27575d; }
 .dark { --sloy-surface: #362b24; --sloy-focus: #9dc9ce; }
-html { min-width: 320px; }
 body { margin: 0; }
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
 a { color: inherit; }
