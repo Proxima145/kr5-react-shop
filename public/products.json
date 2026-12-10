@@ -1,4 +1,4 @@
-export const products = [
+[
   {
     "id": 1,
     "slug": "oves",
@@ -111,4 +111,4 @@ export const products = [
     "alt": "Две чашки из чайного набора",
     "description": "Две чашки из набора «Утро» и тарелка «Шалфей»."
   }
-];
+]

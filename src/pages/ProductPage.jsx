@@ -1,10 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
+import { useProductData } from '../api/useProductData';
+import { LoadFeedback } from '../components/LoadFeedback';
 import { Price } from '../components/Price';
 import { ProductPhoto } from '../components/ProductPhoto';
 
-export function ProductPage({ products, onAdd }) {
+export function ProductPage({ onAdd }) {
   const { productId } = useParams();
-  const product = products.find(({ id }) => String(id) === productId);
+  const { data: product, loading, error, retry } = useProductData(productId);
+  if (loading || error) return <LoadFeedback loading={loading} retry={retry} />;
   return <ProductDetails product={product} onAdd={onAdd} />;
 }
 
