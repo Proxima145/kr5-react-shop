@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 function sitemap(site) {
   const products = JSON.parse(readFileSync(new URL('./public/products.json', import.meta.url), 'utf8'));
   const categories = [...new Set(products.map(({ category }) => category))];
-  const pages = ['', 'catalog', ...categories.map((id) => `catalog/category/${id}`),
+  const pages = ['', 'catalog', 'about', 'contacts', ...categories.map((id) => `catalog/category/${id}`),
     ...products.map(({ id }) => `catalog/${id}`)];
 
   return {
