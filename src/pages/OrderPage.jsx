@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Alert, Button, Checkbox, FormControl, FormControlLabel, FormHelperText } from '@mui/material';
 import { FormField } from '../components/FormField';
 import { emptyOrder, normalizeDraft, validateOrderForm } from '../utils/formValidation';
 import { useStoredState } from '../utils/useStoredState';
@@ -37,15 +38,14 @@ export function OrderPage({ products, initialProduct = '' }) {
       <FormField {...field('phone')} label="Телефон" type="tel" autoComplete="tel" required maxLength={24} />
       <FormField {...field('product')} label="Изделие" options={options} required />
       <FormField {...field('comment')} label="Комментарий" multiline maxLength={500} />
-      <div>
-        <input id="consent" type="checkbox" checked={formData.consent}
-          aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'consent-error' : undefined}
-          onChange={(event) => handleFieldChange('consent', event.target.checked)} />
-        <span><label htmlFor="consent">Согласен на обработку данных</label></span>
-        {errors.consent && <p id="consent-error" className="field-error">{errors.consent}</p>}
-      </div>
-      <button type="submit">Подготовить заявку</button>
-      {complete && <p role="status">Учебная заявка подготовлена.</p>}
+      <FormControl error={Boolean(errors.consent)}>
+        <FormControlLabel label="Согласен на обработку данных" control={<Checkbox id="consent"
+          checked={formData.consent} onChange={(event) => handleFieldChange('consent', event.target.checked)}
+          slotProps={{ input: { 'aria-describedby': errors.consent ? 'consent-error' : undefined } }} />} />
+        {errors.consent && <FormHelperText id="consent-error">{errors.consent}</FormHelperText>}
+      </FormControl>
+      <Button type="submit" variant="contained">Подготовить заявку</Button>
+      {complete && <Alert severity="success">Учебная заявка подготовлена.</Alert>}
     </form>
   </section>;
 }

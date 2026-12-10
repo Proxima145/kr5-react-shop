@@ -1,13 +1,9 @@
-export function FormField({ id, label, value, error, onChange, options, multiline, ...inputProps }) {
-  const control = {
-    id, value, 'aria-invalid': Boolean(error), 'aria-describedby': error ? id + '-error' : undefined,
-    onChange: (event) => onChange(id, event.target.value), ...inputProps,
-  };
-  return <label htmlFor={id}>{label}
-    {options ? <select {...control}>
-      <option value="">Выбери изделие</option>
-      {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
-    </select> : multiline ? <textarea {...control} rows={3} /> : <input {...control} />}
-    {error && <span id={id + '-error'} className="field-error">{error}</span>}
-  </label>;
+import { MenuItem, TextField } from '@mui/material';
+
+export function FormField({ id, label, value, error, onChange, options, multiline, maxLength, ...inputProps }) {
+  return <TextField id={id} label={label} value={value} error={Boolean(error)} helperText={error}
+    onChange={(event) => onChange(id, event.target.value)} multiline={multiline} minRows={multiline ? 3 : undefined}
+    select={Boolean(options)} slotProps={maxLength ? { htmlInput: { maxLength } } : undefined} {...inputProps}>
+    {options?.map(([key, text]) => <MenuItem key={key} value={key}>{text}</MenuItem>)}
+  </TextField>;
 }
