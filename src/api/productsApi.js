@@ -4,7 +4,10 @@ async function requestJson(url, options = {}) {
   const response = await fetch(url, options);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw Object.assign(new Error(body?.error || 'Запрос не выполнен.'), { fields: body?.fields });
+    throw Object.assign(new Error(body?.error || 'Запрос не выполнен.'), {
+      status: response.status,
+      fields: body?.fields,
+    });
   }
   return response.json();
 }
@@ -19,8 +22,17 @@ export async function getProducts(options) {
 }
 
 export async function getProductById(productId, options) {
-  const products = await getProducts(options);
-  return products.find((product) => String(product.id) === String(productId)) ?? null;
+  if (!usesGoBackend) {
+    const products = await getProducts(options);
+    return products.find((product) => String(product.id) === String(productId)) ?? null;
+  }
+
+  try {
+    return await requestJson(`/api/products/${encodeURIComponent(productId)}`, options);
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
 }
 
 export function sendOrder(formData, cart, signal) {
