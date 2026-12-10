@@ -22,6 +22,7 @@ type product struct {
 	ID          int    `json:"id"`
 	Category    string `json:"category"`
 	IsAvailable bool   `json:"isAvailable"`
+	details     json.RawMessage
 }
 
 type orderInput struct {
@@ -54,6 +55,22 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 // listProducts returns the same catalog used by the standalone frontend.
 func listProducts(w http.ResponseWriter, _ *http.Request, catalog json.RawMessage) {
 	writeJSON(w, http.StatusOK, catalog)
+}
+
+func getProductByID(w http.ResponseWriter, r *http.Request, products map[int]product) {
+	value := r.PathValue("id")
+	id, err := strconv.Atoi(value)
+	item, exists := products[id]
+	if err != nil || id <= 0 || strconv.Itoa(id) != value || !exists {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Товар не найден."})
+		return
+	}
+	writeJSON(w, http.StatusOK, item.details)
+}
+
+func productMethodNotAllowed(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Allow", "GET, HEAD")
+	writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Метод не поддерживается."})
 }
 
 // acceptOrder validates the request and returns a reference for the demo.
@@ -120,7 +137,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	var entries []product
+	var entries []json.RawMessage
 	if err := json.Unmarshal(catalog, &entries); err != nil {
 		log.Fatal(err)
 	}
@@ -129,7 +146,12 @@ func main() {
 		"/": http.StatusOK, "/catalog": http.StatusOK, "/cart": http.StatusOK,
 		"/compare": http.StatusOK, "/favorites": http.StatusOK, "/order": http.StatusOK,
 	}
-	for _, entry := range entries {
+	for _, details := range entries {
+		var entry product
+		if err := json.Unmarshal(details, &entry); err != nil {
+			log.Fatal(err)
+		}
+		entry.details = details
 		products[entry.ID] = entry
 		pageStatuses["/catalog/"+strconv.Itoa(entry.ID)] = http.StatusOK
 		pageStatuses["/catalog/category/"+entry.Category] = http.StatusOK
@@ -143,13 +165,16 @@ func main() {
 	mux.HandleFunc("GET /api/products", func(w http.ResponseWriter, r *http.Request) {
 		listProducts(w, r, catalog)
 	})
+	mux.HandleFunc("GET /api/products/{id}", func(w http.ResponseWriter, r *http.Request) {
+		getProductByID(w, r, products)
+	})
+	mux.HandleFunc("/api/products", productMethodNotAllowed)
+	mux.HandleFunc("/api/products/{id}", productMethodNotAllowed)
 	mux.HandleFunc("POST /api/orders", func(w http.ResponseWriter, r *http.Request) {
 		acceptOrder(w, r, products)
 	})
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/api/products":
-			w.Header().Set("Allow", "GET, HEAD")
 		case "/api/orders":
 			w.Header().Set("Allow", "POST")
 		default:
