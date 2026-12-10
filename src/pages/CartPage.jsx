@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Button, Paper, Stack, TextField } from '@mui/material';
+import DownloadOutlined from '@mui/icons-material/DownloadOutlined';
 import { Link } from 'react-router-dom';
 import { useProductData } from '../api/useProductData';
 import { LoadFeedback } from '../components/LoadFeedback';
@@ -20,6 +21,24 @@ export function CartPage({ cart, promo, setPromo, changeQuantity }) {
     setInvalidCode(Boolean(entered) && !valid);
   }
 
+  function downloadList() {
+    const lines = [
+      'Корзина магазина «Слой»',
+      '',
+      ...items.map(({ product, quantity }) => `${product.title} × ${quantity} — ${formatPrice(unitPrice(product) * quantity)}`),
+      '',
+      `Товары: ${formatPrice(subtotal)}`,
+      ...(discount ? [`Скидка: ${formatPrice(discount)}`] : []),
+      `К оплате: ${formatPrice(total)}`,
+    ];
+    const url = URL.createObjectURL(new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sloy-cart.txt';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return (
     <>
       <h1 className="page-title">Корзина</h1>
@@ -33,7 +52,7 @@ export function CartPage({ cart, promo, setPromo, changeQuantity }) {
                     <Link to={`/catalog/${product.id}`}>{product.title}</Link>
                     <p className="muted">{formatPrice(unitPrice(product))} за шт.</p>
                   </div>
-                  <Stack direction="row" spacing={0.5} alignItems="center">
+                  <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                     <Button size="small" sx={{ minWidth: 42, minHeight: 42 }} disabled={quantity <= 1}
                       aria-label={`Уменьшить количество: ${product.title}`}
                       onClick={() => changeQuantity(product.id, quantity - 1)}>−</Button>
@@ -64,6 +83,9 @@ export function CartPage({ cart, promo, setPromo, changeQuantity }) {
               <div><dt>К оплате</dt><dd><strong>{formatPrice(total)}</strong></dd></div>
             </dl>
             <Button component={Link} to="/order?from=cart" variant="contained" fullWidth>Оформить заявку</Button>
+            <Button onClick={downloadList} startIcon={<DownloadOutlined />} fullWidth sx={{ mt: 1 }}>
+              Скачать список
+            </Button>
           </Paper>
         </div>
       ) : <div className="empty-page"><p>В корзине пока ничего нет.</p>

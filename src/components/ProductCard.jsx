@@ -1,4 +1,6 @@
 import { Button, Card, CardActions, CardContent, Chip, IconButton, Typography } from '@mui/material';
+import Favorite from '@mui/icons-material/Favorite';
+import FavoriteBorder from '@mui/icons-material/FavoriteBorder';
 import { Link } from 'react-router-dom';
 import { categories } from '../utils/productUtils';
 import { Price } from './Price';
@@ -13,7 +15,7 @@ export function FavoriteButton({ product, saved, onToggle, className }) {
       aria-pressed={saved}
       onClick={() => onToggle(product.id)}
     >
-      <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+      {saved ? <Favorite /> : <FavoriteBorder />}
     </IconButton>
   );
 }
