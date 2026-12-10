@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useProductData } from '../api/useProductData';
 import { CatalogControls } from '../components/CatalogControls';
 import { LoadFeedback } from '../components/LoadFeedback';
+import { PageMetadata } from '../components/PageMetadata';
 import { ProductList } from '../components/ProductList';
 import { categories, defaultFilters, getVisibleProducts } from '../utils/productUtils';
 
@@ -15,12 +16,17 @@ export function CatalogPage(productActions) {
   const { data, loading, error, retry } = useProductData();
   const products = getVisibleProducts(data ?? [], filters);
   if (categoryId && !validCategory) {
-    return <section className="empty-page"><h1 className="page-title">Категория не найдена</h1>
+    return <section className="empty-page">
+      <PageMetadata title="Категория не найдена" description="Вернитесь в общий каталог керамики." indexable={false} />
+      <h1 className="page-title">Категория не найдена</h1>
       <Button component={Link} to="/catalog" variant="outlined">Открыть каталог</Button></section>;
   }
 
   return (
     <>
+      <PageMetadata title={validCategory ? categories[categoryId] : 'Каталог керамики'}
+        description={validCategory ? `${categories[categoryId]} из керамики ручной работы.` :
+          'Выберите кружки, тарелки, вазы и наборы ручной работы по категории и цене.'} />
       <h1 className="page-title">{validCategory ? categories[categoryId] : 'Каталог'}</h1>
       <nav className="category-nav" aria-label="Категории товаров">
         <Button component={Link} to="/catalog" variant={validCategory ? 'text' : 'outlined'}
@@ -47,9 +53,8 @@ export function CatalogPage(productActions) {
       ) : (
         <>
           <p className="results" role="status">Найдено изделий: {products.length}</p>
-          {products.length > 0 ? <ProductList products={products} {...productActions} /> : (
-            <Alert severity="info">{data.length ? 'По этим условиям ничего не найдено.' : 'В каталоге пока нет изделий.'}</Alert>
-          )}
+          <ProductList products={products} {...productActions}
+            emptyMessage={data.length ? 'По этим условиям ничего не найдено.' : undefined} />
         </>
       )}
     </>

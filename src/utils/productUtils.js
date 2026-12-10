@@ -10,6 +10,7 @@ export const defaultFilters = {
   category: '',
   sort: '',
   inStock: false,
+  maxPrice: '',
 };
 
 const rubles = new Intl.NumberFormat('ru-RU', {
@@ -25,12 +26,13 @@ export const assetUrl = (file) => `${import.meta.env.BASE_URL}${file}`;
 
 const searchText = (text) => text.toLocaleLowerCase('ru').replaceAll('ё', 'е');
 
-export function getVisibleProducts(products, { search, category, sort, inStock }) {
+export function getVisibleProducts(products, { search, category, sort, inStock, maxPrice }) {
   const query = searchText(search.trim());
   const filtered = products.filter((product) =>
     searchText(product.title).includes(query) &&
     (!category || product.category === category) &&
-    (!inStock || product.isAvailable)
+    (!inStock || product.isAvailable) &&
+    (!maxPrice || unitPrice(product) <= Number(maxPrice))
   );
 
   if (sort === 'price-asc') filtered.sort((a, b) => unitPrice(a) - unitPrice(b));

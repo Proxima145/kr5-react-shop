@@ -1,8 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
 import { LoadFeedback } from './components/LoadFeedback';
+import { RouteMetadata } from './components/PageMetadata';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useStoredState } from './utils/useStoredState';
 import {
@@ -78,6 +80,7 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">К содержанию</a>
+      <RouteMetadata />
       <Header cartCount={cartCount} compareCount={comparison.length} />
       <main id="main-content" className="shell main-content" tabIndex={-1}>
         <Suspense fallback={<LoadFeedback loading />}>
@@ -94,12 +97,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      <footer className="site-footer">
-        <div className="shell footer-content">
-          <Link className="brand" to="/">Слой<span>.</span></Link>
-          <p>Учебный магазин керамики</p>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

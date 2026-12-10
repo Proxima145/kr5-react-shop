@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Checkbox, FormControl, FormControlLabel, FormHelperText, MenuItem, Stack } from '@mui/material';
 import { Link, useSearchParams } from 'react-router-dom';
+import { sendOrder, usesGoBackend } from '../api/productsApi';
 import { useProductData } from '../api/useProductData';
 import { FormField } from '../components/FormField';
 import { LoadFeedback } from '../components/LoadFeedback';
@@ -15,6 +16,8 @@ export function OrderPage({ cart, promo, clearCart }) {
   const [values, setValues] = useStoredState('sloy-kr5-order', emptyOrder, normalizeDraft);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
+  const [reference, setReference] = useState('');
+  const [submissionError, setSubmissionError] = useState('');
   const pendingRequest = useRef(null);
   const { items, total } = cartSummary(data ?? [], cart, promo);
   const fromCart = params.get('from') === 'cart' && items.length > 0;
@@ -28,7 +31,7 @@ export function OrderPage({ cart, promo, clearCart }) {
     }
   }, [data, fromCart, requestedProduct, setValues]);
 
-  useEffect(() => () => clearTimeout(pendingRequest.current), []);
+  useEffect(() => () => pendingRequest.current?.abort(), []);
 
   const availableOptions = [
     ...(fromCart ? [['cart', 'Изделия из корзины']] : []),
@@ -41,9 +44,10 @@ export function OrderPage({ cart, promo, clearCart }) {
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
     if (status === 'success') setStatus('idle');
+    setSubmissionError('');
   }
 
-  function submitOrder(event) {
+  async function submitOrder(event) {
     event.preventDefault();
     if (pendingRequest.current || loading || error) return;
     const problems = validateOrder({ ...values, product: selectedProduct }, availableOptions.map(([id]) => id));
@@ -55,13 +59,33 @@ export function OrderPage({ cart, promo, clearCart }) {
       return;
     }
 
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    setSubmissionError('');
     setStatus('sending');
-    pendingRequest.current = setTimeout(() => {
-      pendingRequest.current = null;
+    try {
+      if (usesGoBackend) {
+        const orderCart = selectedProduct === 'cart'
+          ? Object.fromEntries(items.map(({ product, quantity }) => [product.id, quantity]))
+          : {};
+        const result = await sendOrder({ ...values, product: selectedProduct }, orderCart, controller.signal);
+        if (controller.signal.aborted) return;
+        setReference(result.reference);
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (controller.signal.aborted) return;
+      }
       if (fromCart && selectedProduct === 'cart') clearCart();
       setValues(emptyOrder);
       setStatus('success');
-    }, 350);
+    } catch (failure) {
+      if (controller.signal.aborted) return;
+      if (failure.fields) setErrors(failure.fields);
+      setSubmissionError(failure.fields ? 'Проверь выделенные поля.' : 'Сервер не принял заявку. Попробуй ещё раз.');
+      setStatus('idle');
+    } finally {
+      pendingRequest.current = null;
+    }
   }
 
   const field = (id) => ({ id, error: errors[id], value: values[id], onChange: changeField });
@@ -77,7 +101,8 @@ export function OrderPage({ cart, promo, clearCart }) {
               <legend className="visually-hidden">Контактные данные</legend>
               <Stack spacing={2}>
                 <FormField {...field('name')} label="Имя" autoComplete="name" required slotProps={{ htmlInput: { maxLength: 80 } }} />
-                <FormField {...field('email')} label="E-mail" type="email" autoComplete="email" required />
+                <FormField {...field('email')} label="E-mail" type="email" autoComplete="email" required
+                  slotProps={{ htmlInput: { maxLength: 254 } }} />
                 <FormField {...field('phone')} label="Телефон" type="tel" autoComplete="tel" required
                   slotProps={{ htmlInput: { maxLength: 24 } }} />
                 <FormField {...field('product')} value={selectedProduct} label="Товар или тема заявки" select required>
@@ -97,7 +122,11 @@ export function OrderPage({ cart, promo, clearCart }) {
             <Button type="submit" variant="contained" disabled={busy} sx={{ alignSelf: 'flex-start' }}>
               {busy ? 'Проверяем…' : 'Отправить заявку'}
             </Button>
-            {status === 'success' && <Alert severity="success">Заявка подготовлена. Это учебная форма, данные никуда не отправлены.</Alert>}
+            {submissionError && <Alert severity="error">{submissionError}</Alert>}
+            {status === 'success' && <Alert severity="success">
+              {usesGoBackend ? `Сервер принял учебную заявку. Номер ${reference}.` :
+                'Заявка подготовлена. Это учебная форма, данные никуда не отправлены.'}
+            </Alert>}
           </Stack>
           {fromCart && (
             <aside className="order-summary">

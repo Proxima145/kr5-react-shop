@@ -1,10 +1,17 @@
-export async function getProducts({ signal } = {}) {
-  const response = await fetch(`${import.meta.env.BASE_URL}products.json`, { signal });
-  if (!response.ok) {
-    throw new Error('Не удалось загрузить каталог.');
-  }
+export const usesGoBackend = import.meta.env.MODE === 'go';
 
-  const products = await response.json();
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw Object.assign(new Error(body?.error || 'Запрос не выполнен.'), { fields: body?.fields });
+  }
+  return response.json();
+}
+
+export async function getProducts(options) {
+  const url = usesGoBackend ? '/api/products' : `${import.meta.env.BASE_URL}products.json`;
+  const products = await requestJson(url, options);
   if (!Array.isArray(products)) {
     throw new Error('Некорректный формат каталога.');
   }
@@ -14,4 +21,13 @@ export async function getProducts({ signal } = {}) {
 export async function getProductById(productId, options) {
   const products = await getProducts(options);
   return products.find((product) => String(product.id) === String(productId)) ?? null;
+}
+
+export function sendOrder(formData, cart, signal) {
+  return requestJson('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...formData, cart }),
+    signal,
+  });
 }

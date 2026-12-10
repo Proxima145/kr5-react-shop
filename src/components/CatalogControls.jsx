@@ -1,5 +1,5 @@
 import { Button, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select, TextField } from '@mui/material';
-import { categories } from '../utils/productUtils';
+import { categories, formatPrice } from '../utils/productUtils';
 
 export function CatalogControls({ filters, onChange, onReset, showCategory }) {
   return (
@@ -22,6 +22,15 @@ export function CatalogControls({ filters, onChange, onReset, showCategory }) {
           <MenuItem value="price-asc">Сначала дешевле</MenuItem>
           <MenuItem value="price-desc">Сначала дороже</MenuItem>
           <MenuItem value="title">По названию</MenuItem>
+        </Select>
+      </FormControl>
+      <FormControl size="small">
+        <InputLabel id="budget-label">Бюджет</InputLabel>
+        <Select id="budget" labelId="budget-label" label="Бюджет" value={filters.maxPrice}
+          onChange={(event) => onChange('maxPrice', event.target.value)}>
+          <MenuItem value="">Любая цена</MenuItem>
+          {[1500, 2000, 2500, 3000].map((amount) =>
+            <MenuItem key={amount} value={String(amount)}>До {formatPrice(amount)}</MenuItem>)}
         </Select>
       </FormControl>
       <div className="filter-actions">
